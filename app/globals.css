@@ -1,0 +1,385 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ */
+/* Design tokens                                                       */
+/* ------------------------------------------------------------------ */
+@theme {
+  --color-paper: #eee9df;
+  --color-paper-2: #e4ded1;
+  --color-ink: #151412;
+  --color-ink-2: #24221f;
+  --color-muted: #6b665d;
+  --color-muted-dark: #9a948a;
+  --color-accent: #d4471b;
+  --color-accent-ink: #a93a14;
+  --color-line: rgb(21 20 18 / 0.14);
+  --color-line-dark: rgb(238 233 223 / 0.14);
+
+  --font-serif: var(--font-instrument), "Times New Roman", serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --breakpoint-xs: 30rem;
+}
+
+:root {
+  --margin: clamp(20px, 4vw, 64px);
+  --gutter: clamp(16px, 2vw, 32px);
+  --section-y: clamp(6rem, 14vh, 11rem);
+  --nav-h: 72px;
+  color-scheme: light;
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 24px;
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+::selection { background: var(--color-accent); color: var(--color-paper); }
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Paper grain: one tiny SVG tile, no blur filters. */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* ------------------------------------------------------------------ */
+/* Layout primitives                                                   */
+/* ------------------------------------------------------------------ */
+.shell {
+  width: 100%;
+  max-width: 1680px;
+  margin-inline: auto;
+  padding-inline: var(--margin);
+}
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--gutter);
+}
+@media (min-width: 768px) {
+  .grid-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+}
+.section { padding-block: var(--section-y); position: relative; }
+
+.dark {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  color-scheme: dark;
+}
+
+@layer components {
+/* ------------------------------------------------------------------ */
+/* Type                                                                */
+/* ------------------------------------------------------------------ */
+.t-display {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(4.5rem, 15.5vw, 16rem);
+  line-height: 0.82;
+  letter-spacing: -0.025em;
+}
+.t-h2 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(2.75rem, 6.4vw, 6rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+.t-h3 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 2.6vw, 2.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+.t-lead {
+  font-size: clamp(1.15rem, 1.6vw, 1.5rem);
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+.t-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+.t-num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--color-muted); }
+.dark .muted { color: var(--color-muted-dark); }
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.eyebrow::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-accent);
+}
+
+/* Line-mask reveal container */
+.mask-line { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.mask-line > span { display: block; will-change: transform; }
+
+/* ------------------------------------------------------------------ */
+/* Controls                                                            */
+/* ------------------------------------------------------------------ */
+.btn {
+  --btn-bg: var(--color-ink);
+  --btn-fg: var(--color-paper);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  height: 3.25rem;
+  padding: 0 0.5rem 0 1.5rem;
+  border-radius: 999px;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  transition: background-color 0.4s var(--ease-out-expo), color 0.4s var(--ease-out-expo);
+}
+.btn-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  background: var(--btn-fg);
+  color: var(--btn-bg);
+  overflow: hidden;
+  transition: transform 0.5s var(--ease-out-expo);
+}
+.btn-icon svg { transition: transform 0.5s var(--ease-out-expo); }
+.btn-icon svg + svg { position: absolute; transform: translate(-150%, 150%); }
+.btn:hover .btn-icon svg:first-child { transform: translate(150%, -150%); }
+.btn:hover .btn-icon svg + svg { transform: translate(0, 0); }
+.btn:hover { --btn-bg: var(--color-accent); }
+.btn:disabled { opacity: 0.6; cursor: progress; }
+.btn-light { --btn-bg: var(--color-paper); --btn-fg: var(--color-ink); }
+.btn-light:hover { --btn-bg: var(--color-accent); --btn-fg: var(--color-paper); }
+
+.link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding-block: 0.25rem;
+}
+.link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0.35);
+  transform-origin: left;
+  transition: transform 0.6s var(--ease-out-expo);
+}
+.link:hover::after, .link:focus-visible::after { transform: scaleX(1); }
+
+/* Hairline rule that draws itself */
+.rule { height: 1px; background: var(--color-line); transform-origin: left; }
+.dark .rule { background: var(--color-line-dark); }
+
+}
+
+/* ------------------------------------------------------------------ */
+/* Hero                                                                */
+/* ------------------------------------------------------------------ */
+.hero {
+  /* Portrait rectangle, shared by the frame and the ghost-type clip so they always align. */
+  --p-left: 57%;
+  --p-top: 19%;
+  --p-w: 27%;
+  --p-h: 64%;
+  /* Name size follows the shorter of width and height so short laptop screens stay balanced. */
+  --name: min(15vw, 22svh, 16rem);
+  --name-top: max(16.5%, 140px);
+  /* Left edge of the 1680px content column, so hero layers line up with the nav on wide screens. */
+  --edge: max(var(--margin), calc((100% - 1680px) / 2 + var(--margin)));
+  position: relative;
+  min-height: 100svh;
+  isolation: isolate;
+}
+@media (min-width: 1600px) {
+  .hero { --p-left: 54%; }
+}
+@media (min-width: 1024px) {
+  .hero { min-height: max(720px, 100svh); max-height: 1100px; height: 100svh; }
+}
+
+.hero-ghost {
+  clip-path: inset(var(--p-top) calc(100% - var(--p-left) - var(--p-w)) calc(100% - var(--p-top) - var(--p-h)) var(--p-left));
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(238 233 223 / 0.75);
+}
+
+.portrait-frame {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-ink-2);
+}
+.portrait-frame::after {
+  /* Gentle shade at the foot of the frame to calm a busy background and hold the caption */
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 38%;
+  background: linear-gradient(to top, rgb(21 20 18 / 0.55), transparent);
+  pointer-events: none;
+}
+
+.sea-mask {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 38%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 38%, #000 82%, transparent 100%);
+}
+@media (min-width: 1024px) {
+  /* A clearing behind the headline and intro so the text never competes with the field. */
+  .sea-mask {
+    -webkit-mask-image:
+      linear-gradient(to bottom, transparent 0%, #000 34%, #000 84%, transparent 100%),
+      radial-gradient(ellipse 36% 70% at 19% 62%, transparent 45%, #000 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to bottom, transparent 0%, #000 34%, #000 84%, transparent 100%),
+      radial-gradient(ellipse 36% 70% at 19% 62%, transparent 45%, #000 100%);
+    mask-composite: intersect;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Forms                                                               */
+/* ------------------------------------------------------------------ */
+.field { position: relative; display: block; }
+.field input, .field textarea {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--color-line-dark);
+  color: var(--color-paper);
+  font-size: 1.15rem;
+  padding: 1.75rem 0 0.75rem;
+  border-radius: 0;
+  outline: none;
+  transition: border-color 0.4s var(--ease-out-expo);
+}
+.field textarea { resize: vertical; min-height: 8.5rem; line-height: 1.5; }
+.field label {
+  position: absolute;
+  left: 0;
+  top: 1.75rem;
+  color: var(--color-muted-dark);
+  font-size: 1.15rem;
+  pointer-events: none;
+  transform-origin: left top;
+  transition: transform 0.45s var(--ease-out-expo), color 0.45s var(--ease-out-expo);
+}
+.field input:focus, .field textarea:focus { border-bottom-color: var(--color-paper); }
+.field input:focus + label,
+.field input:not(:placeholder-shown) + label,
+.field textarea:focus + label,
+.field textarea:not(:placeholder-shown) + label {
+  transform: translateY(-1.4rem) scale(0.62);
+  color: var(--color-paper);
+  letter-spacing: 0.06em;
+}
+.field[data-invalid="true"] input,
+.field[data-invalid="true"] textarea { border-bottom-color: #ff8a65; }
+.field-focus-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.7s var(--ease-out-expo);
+}
+.field input:focus ~ .field-focus-line, .field textarea:focus ~ .field-focus-line { transform: scaleX(1); }
+
+/* ------------------------------------------------------------------ */
+/* Utilities                                                           */
+/* ------------------------------------------------------------------ */
+.sr-only-focusable:not(:focus) {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+@keyframes cue {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(200%); }
+}
+
+.signal {
+  offset-rotate: 0deg;
+  animation: signal 7s cubic-bezier(0.65, 0, 0.35, 1) 2.6s infinite both;
+}
+@keyframes signal {
+  0% { offset-distance: 0%; opacity: 0; }
+  6% { opacity: 1; }
+  94% { opacity: 1; }
+  100% { offset-distance: 100%; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signal { display: none; }
+}
+
+/* Hero name entrance runs in CSS so it plays before hydration (fast LCP). */
+.hero-rise { animation: rise 1.3s var(--ease-out-expo) both; }
+@keyframes rise {
+  from { transform: translateY(105%); }
+  to { transform: none; }
+}
